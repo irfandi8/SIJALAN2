@@ -1,0 +1,11 @@
+dataset/
+runs/
+hasil_deteksi/
+Git/
+*.pt
+.git_backup/
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env

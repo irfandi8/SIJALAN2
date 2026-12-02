@@ -1,0 +1,11 @@
+path: dataset
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: retak_memanjang
+  1: retak_melintang
+  2: retak_buaya
+  3: lubang_jalan
+  4: kerusakan_lain

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>SIJALAN — Analisis Akurasi & Klasifikasi Kerusakan Jalan</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 24px;
+    }
+    .container {
+      max-width: 1400px;
+      margin: auto;
+    }
+    .header {
+      background: #1e293b;
+      padding: 18px 22px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      margin-bottom: 18px;
+    }
+    .header h1 {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+      color: #38bdf8;
+    }
+    .header p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+    .meta-weight {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      background: #1e293b;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      margin-bottom: 18px;
+    }
+    select, button {
+      padding: 9px 14px;
+      font-size: 14px;
+      border-radius: 7px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    button {
+      background: #0284c7;
+      border-color: #0284c7;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0369a1;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: #1e293b;
+      padding: 16px 20px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+    .card h3 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      color: #7dd3fc;
+    }
+    .badge {
+      display: inline-block;
+      background: #0f172a;
+      border: 1px solid #475569;
+      padding: 5px 10px;
+      border-radius: 6px;
+      margin: 4px 6px 4px 0;
+      font-size: 13px;
+    }
+    .tingkat-item {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #334155;
+    }
+    .tingkat-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>SIJALAN — Analisis Akurasi & Klasifikasi Kerusakan Jalan</h1>
+      <p>Pemeriksaan citra permukaan jalan per kelas, tingkat kerusakan, dan tingkat keyakinan deteksi (PCD Bilateral + CLAHE & YOLOv8)</p>
+      <div class="meta-weight">Bobot aktif: <strong>{{ bobot_aktif }}</strong></div>
+    </div>
+
+    <form class="controls" method="get">
+      <label for="kelas">Filter Kelas GT:</label>
+      <select name="kelas" id="kelas" onchange="this.form.submit()">
+        <option value="all" {% if kelas == 'all' %}selected{% endif %}>Semua Kelas</option>
+        {% for cid, cname in nama_kelas.items() %}
+          <option value="{{ cid }}" {% if kelas == cid|string %}selected{% endif %}>{{ cid }}: {{ cname }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="file">Pilih Gambar:</label>
+      <select name="file" id="file">
+        {% for item in daftar_file %}
+          <option value="{{ item }}" {% if item == terpilih %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit">Analisis Gambar</button>
+    </form>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Kelas Ground Truth & Tingkat Kerusakan</h3>
+        <div><strong>Label Dataset:</strong> {{ info_gt }}</div>
+        <hr style="border-color: #334155; margin: 12px 0;">
+        {% if tingkat_info %}
+          {% for t in tingkat_info %}
+            <div class="tingkat-item">
+              <div><strong>{{ t.label }}</strong> — <span style="color: #fbbf24;">{{ t.tingkat }}</span></div>
+              <div style="font-size: 13px; color: #cbd5e1; margin-top: 3px;">{{ t.catatan }}</div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div style="color: #94a3b8; font-size: 14px;">Tidak ada informasi tingkat kerusakan untuk gambar ini.</div>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h3>Hasil Deteksi & Keakuratan (Confidence Score)</h3>
+        {% if deteksi_list %}
+          {% for d in deteksi_list %}
+            <span class="badge">
+              <strong>{{ d.id }}: {{ d.nama }}</strong> | Akurasi: <span style="color: #4ade80;">{{ d.conf }}</span>
+            </span>
+          {% endfor %}
+        {% else %}
+          <div style="color: #94a3b8; font-size: 14px;">Belum ada objek terdeteksi pada threshold saat ini (conf=0.25).</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if img_data %}
+      <img src="{{ img_data }}" alt="Hasil 3 Panel SIJALAN">
+    {% endif %}
+  </div>
+</body>
+</html>
